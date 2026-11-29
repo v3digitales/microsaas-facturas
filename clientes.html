@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientes — FactuFácil ES</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🧾 FactuFácil ES</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="crear-factura.html">Crear Factura</a>
+        <a href="presupuestos.html">Presupuestos</a>
+        <a href="clientes.html" class="active">Clientes</a>
+        <a href="calculadora-iva.html">Calculadora IVA</a>
+        <a href="plantillas.html">Plantillas</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Espacio Publicitario (728x90)</div>
+    <div class="panel">
+      <h1>👥 Agenda de Clientes (localStorage)</h1>
+      <form id="cliForm" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <input id="cName" placeholder="Nombre / Razón Social" required style="flex:2;" />
+        <input id="cNif" placeholder="NIF / CIF" required style="flex:1;" />
+        <button class="btn" type="submit" style="margin-top:0;">Guardar</button>
+      </form>
+      <div id="cliList" style="margin-top:16px;"></div>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 FactuFácil ES · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    const K = "factufacil_clientes";
+    function render() {
+      const arr = JSON.parse(localStorage.getItem(K) || "[]");
+      document.getElementById("cliList").innerHTML = arr.length ? arr.map((c, i) => `<div style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;"><span><strong>${c.name}</strong> (${c.nif})</span><button onclick="delC(${i})">Eliminar</button></div>`).join("") : "<p>Sin clientes guardados.</p>";
+    }
+    window.delC = (i) => { const arr = JSON.parse(localStorage.getItem(K) || "[]"); arr.splice(i,1); localStorage.setItem(K, JSON.stringify(arr)); render(); };
+    document.getElementById("cliForm").onsubmit = (e) => {
+      e.preventDefault();
+      const arr = JSON.parse(localStorage.getItem(K) || "[]");
+      arr.push({ name: document.getElementById("cName").value, nif: document.getElementById("cNif").value });
+      localStorage.setItem(K, JSON.stringify(arr));
+      e.target.reset(); render();
+    };
+    render();
+  </script>
+</body>
+</html>

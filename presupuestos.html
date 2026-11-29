@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presupuestos — FactuFácil ES</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🧾 FactuFácil ES</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="crear-factura.html">Crear Factura</a>
+        <a href="presupuestos.html" class="active">Presupuestos</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="calculadora-iva.html">Calculadora IVA</a>
+        <a href="plantillas.html">Plantillas</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Espacio Publicitario (728x90)</div>
+    <div class="panel">
+      <h1>📋 Generador de Presupuestos</h1>
+      <p style="color:var(--muted);">Crea un presupuesto rápido y conviértelo a factura con un clic.</p>
+      <label>Cliente</label><input id="pCli" placeholder="Nombre del cliente" />
+      <label>Importe (€)</label><input id="pImp" type="number" value="500" />
+      <button class="btn" type="button" onclick="location.href='crear-factura.html'">Convertir a Factura →</button>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 FactuFácil ES · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Facturas Gratis para Autónomos España con IVA e IRPF sin registro | FactuFácil ES</title>
+  <meta name="description" content="Generador de facturas gratis para autónomos en España con cálculo automático de IVA (21%, 10%, 4%, 0%) e IRPF (7%, 15%). Crea y descarga facturas y presupuestos en PDF A4 sin registro." />
+  <meta name="robots" content="index, follow" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "FactuFácil ES",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "es-ES",
+        "description": "Generador de facturas gratis para autónomos en España con cálculo automático de IVA e IRPF y descarga en PDF A4 sin registro.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Es gratis hacer facturas con FactuFácil ES sin registrarse?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Puedes crear y descargar facturas y presupuestos en PDF A4 al instante sin crear cuenta ni registrarte. La versión gratuita incluye hasta 3 documentos en historial."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué tipos de IVA e IRPF puedo aplicar como autónomo en España?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Puedes aplicar IVA general (21%), reducido (10%), superreducido (4%) o exento (0%), y retenciones de IRPF del 15% (general), 7% (nuevos autónomos) o 0%."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Mis datos fiscales se suben a algún servidor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Todo el cálculo y la generación del PDF se realizan directamente en tu navegador y el historial se guarda en localStorage en tu propio dispositivo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué datos obligatorios debe incluir una factura de autónomo en España?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Debe incluir número y serie de factura, fecha de expedición, nombre o razón social, NIF/CIF y domicilio tanto del emisor como del cliente, descripción de conceptos, base imponible, tipo de IVA, retención de IRPF si procede y total a pagar."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">F</div>
+        <div>
+          <span class="brand-name">FactuFácil <span class="brand-es">ES</span></span>
+          <span class="brand-tag">Autónomos &amp; Pymes</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-history" class="btn btn-ghost" title="Ver historial de documentos">
+          <span>Historial</span>
+          <span id="history-count" class="badge">0/3</span>
+        </button>
+        <button type="button" id="btn-theme" class="btn btn-ghost btn-icon" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button type="button" id="btn-open-pro" class="btn btn-pro">
+          <span id="pro-badge-text">✨ Desbloquear PRO</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner discreto PRO -->
+  <div id="pro-banner" class="pro-banner no-print">
+    <div class="pro-banner-inner">
+      <p>
+        <strong>Versión Gratuita:</strong> incluye 3 documentos en historial y marca de agua discreta.
+        <button type="button" id="btn-banner-pro" class="link-btn">Pásate a PRO por 3,00 € (pago único)</button> para quitar la marca de agua, subir tu logo e historial ilimitado.
+      </p>
+      <button type="button" id="btn-close-banner" class="banner-close" aria-label="Cerrar aviso">&times;</button>
+    </div>
+  </div>
+
+  <!-- Contenedor principal dividido -->
+  <main class="split-layout">
+    <!-- Columna Izquierda: Formulario Editable -->
+    <section class="editor-panel no-print" aria-label="Editor de documento">
+      <div class="editor-header">
+        <h1>Nuevo Documento</h1>
+        <div class="doc-type-switch" role="group" aria-label="Tipo de documento">
+          <button type="button" class="switch-btn active" data-type="factura">Factura</button>
+          <button type="button" class="switch-btn" data-type="presupuesto">Presupuesto</button>
+        </div>
+      </div>
+
+      <form id="invoice-form" autocomplete="on">
+        <!-- Metadatos del documento -->
+        <div class="card">
+          <h2 class="card-title">Datos del documento</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="doc-number">Número</label>
+              <input type="text" id="doc-number" name="docNumber" required />
+            </div>
+            <div class="field">
+              <label for="doc-date">Fecha emisión</label>
+              <input type="date" id="doc-date" name="docDate" required />
+            </div>
+            <div class="field">
+              <label for="doc-due" id="lbl-due">Vencimiento</label>
+              <input type="date" id="doc-due" name="docDue" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Datos del Emisor -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Tus datos (Emisor)</h2>
+            <span class="saved-pill" id="emitter-saved-pill">Guardado automático</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="emitter-name">Nombre o Razón Social</label>
+              <input type="text" id="emitter-name" placeholder="Ej. Laura García Martínez" />
+            </div>
+            <div class="field">
+              <label for="emitter-nif">NIF / CIF</label>
+              <input type="text" id="emitter-nif" placeholder="Ej. 12345678Z" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="emitter-address">Dirección fiscal</label>
+            <input type="text" id="emitter-address" placeholder="Calle Mayor 12, 28013 Madrid" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="emitter-email">Email</label>
+              <input type="email" id="emitter-email" placeholder="hola@tudominio.es" />
+            </div>
+            <div class="field">
+              <label for="emitter-phone">Teléfono</label>
+              <input type="tel" id="emitter-phone" placeholder="+34 600 000 000" />
+            </div>
+          </div>
+
+          <!-- Logo personalizado (PRO) -->
+          <div class="logo-upload-row">
+            <label for="emitter-logo-input" class="logo-label">
+              <span>Logo personalizado</span>
+              <span class="pro-tag" id="logo-pro-tag">PRO</span>
+            </label>
+            <div class="logo-controls">
+              <input type="file" id="emitter-logo-input" accept="image/png, image/jpeg, image/svg+xml, image/webp" hidden />
+              <button type="button" id="btn-upload-logo" class="btn btn-secondary btn-sm">Subir logo</button>
+              <button type="button" id="btn-remove-logo" class="btn btn-ghost btn-sm hidden">Quitar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datos del Cliente -->
+        <div class="card">
+          <h2 class="card-title">Datos del Cliente</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="client-name">Nombre o Empresa</label>
+              <input type="text" id="client-name" placeholder="Ej. Estudio Norte S.L." />
+            </div>
+            <div class="field">
+              <label for="client-nif">NIF / CIF</label>
+              <input type="text" id="client-nif" placeholder="Ej. B87654321" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="client-address">Dirección</label>
+            <input type="text" id="client-address" placeholder="Av. Diagonal 450, 08006 Barcelona" />
+          </div>
+          <div class="field">
+            <label for="client-email">Email (opcional)</label>
+            <input type="email" id="client-email" placeholder="facturacion@cliente.es" />
+          </div>
+        </div>
+
+        <!-- Líneas de Conceptos -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Conceptos</h2>
+            <button type="button" id="btn-add-item" class="btn btn-secondary btn-sm">+ Añadir línea</button>
+          </div>
+          <div id="items-container" class="items-container"></div>
+        </div>
+
+        <!-- Impuestos España -->
+        <div class="card">
+          <h2 class="card-title">Impuestos (España)</h2>
+          <div class="tax-group">
+            <label>IVA aplicable</label>
+            <div class="pill-group" id="iva-selector" role="group" aria-label="Selector de IVA">
+              <button type="button" class="pill active" data-iva="21">21% General</button>
+              <button type="button" class="pill" data-iva="10">10% Reducido</button>
+              <button type="button" class="pill" data-iva="4">4% Superred.</button>
+              <button type="button" class="pill" data-iva="0">0% Exento</button>
+            </div>
+          </div>
+
+          <div class="tax-group">
+            <label>Retención IRPF</label>
+            <div class="pill-group" id="irpf-selector" role="group" aria-label="Selector de IRPF">
+              <button type="button" class="pill active" data-irpf="0">0% Sin retención</button>
+              <button type="button" class="pill" data-irpf="7">7% Nuevo autónomo</button>
+              <button type="button" class="pill" data-irpf="15">15% General</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notas y Forma de Pago -->
+        <div class="card">
+          <h2 class="card-title">Forma de pago y notas</h2>
+          <div class="field">
+            <textarea id="doc-notes" rows="3" placeholder="Ej. Transferencia bancaria a ES12 0000 0000 0000 0000 0000. Gracias por su confianza."></textarea>
+          </div>
+        </div>
+      </form>
+
+      <!-- Bloque de herramientas recomendadas para autónomos (Afiliados) -->
+      <aside class="card affiliate-card" aria-label="Herramientas recomendadas para autónomos">
+        <div class="card-title-row">
+          <h2 class="card-title">Kit recomendado para autónomos</h2>
+          <span class="affiliate-note">Enlaces afiliados</span>
+        </div>
+        <div class="affiliate-grid">
+          <a href="https://www.amazon.es/s?k=lector+dnie+certificado+digital&tag=jarvislab-21" target="_blank" rel="noopener noreferrer sponsored" class="affiliate-item">
+            <span class="aff-title">Lector DNIe / Certificado Digital</span>
+            <span class="aff-desc">Imprescindible para trámites con Hacienda y Seguridad Social.</span>
+          </a>
+          <a href="https://www.amazon.es/s?k=disco+duro+externo+ssd+1tb&tag=jarvislab-21" target="_blank" rel="noopener noreferrer sponsored" class="affiliate-item">
+            <span class="aff-title">Disco SSD Externo 1TB</span>
+            <span class="aff-desc">Copia de seguridad obligatoria de tus facturas (4 años).</span>
+          </a>
+          <a href="https://www.amazon.es/s?k=impresora+laser+wifi+monocromo&tag=jarvislab-21" target="_blank" rel="noopener noreferrer sponsored" class="affiliate-item">
+            <span class="aff-title">Impresora Láser WiFi</span>
+            <span class="aff-desc">Impresión rápida en A4 para archivo físico y entregas.</span>
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Columna Derecha: Vista Previa A4 en tiempo real -->
+    <section class="preview-panel" aria-label="Vista previa del documento">
+      <div class="preview-toolbar no-print">
+        <button type="button" id="btn-download-pdf" class="btn btn-primary">
+          Descargar PDF Listo
+        </button>
+        <button type="button" id="btn-print" class="btn btn-secondary">
+          Imprimir A4
+        </button>
+        <button type="button" id="btn-whatsapp" class="btn btn-whatsapp">
+          Enviar resumen por WhatsApp
+        </button>
+        <button type="button" id="btn-save-doc" class="btn btn-ghost">
+          Guardar
+        </button>
+        <button type="button" id="btn-new-doc" class="btn btn-ghost">
+          Nuevo
+        </button>
+      </div>
+
+      <div class="a4-wrapper">
+        <article id="invoice-preview" class="a4-page">
+          <!-- Cabecera A4 -->
+          <header class="a4-header">
+            <div class="a4-emitter">
+              <img id="prev-logo" class="a4-logo hidden" alt="Logo del emisor" />
+              <h2 id="prev-emitter-name" class="a4-emitter-name">Tu Nombre o Empresa</h2>
+              <p id="prev-emitter-nif" class="a4-muted">NIF/CIF: —</p>
+              <p id="prev-emitter-address" class="a4-muted">Dirección fiscal</p>
+              <p id="prev-emitter-contact" class="a4-muted"></p>
+            </div>
+            <div class="a4-doc-meta">
+              <span id="prev-doc-type" class="a4-doc-badge">FACTURA</span>
+              <p class="a4-doc-num">Nº <strong id="prev-doc-number">F-2026-001</strong></p>
+              <p class="a4-meta-line">Fecha: <span id="prev-doc-date">—</span></p>
+              <p class="a4-meta-line" id="prev-due-row">Vencimiento: <span id="prev-doc-due">—</span></p>
+            </div>
+          </header>
+
+          <!-- Datos Cliente A4 -->
+          <section class="a4-client-box">
+            <span class="a4-section-label">Facturar a</span>
+            <h3 id="prev-client-name">Nombre del Cliente</h3>
+            <p id="prev-client-nif" class="a4-muted">NIF/CIF: —</p>
+            <p id="prev-client-address" class="a4-muted">Dirección del cliente</p>
+            <p id="prev-client-email" class="a4-muted"></p>
+          </section>
+
+          <!-- Tabla de Conceptos A4 -->
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th class="col-desc">Concepto</th>
+                <th class="col-num">Cant.</th>
+                <th class="col-num">Precio</th>
+                <th class="col-num">Dto.</th>
+                <th class="col-num">Importe</th>
+              </tr>
+            </thead>
+            <tbody id="prev-items-body">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+
+          <!-- Totales A4 -->
+          <div class="a4-totals-wrap">
+            <div class="a4-totals">
+              <div class="a4-total-row">
+                <span>Base Imponible</span>
+                <span id="prev-base">0,00 €</span>
+              </div>
+              <div class="a4-total-row">
+                <span id="prev-iva-label">IVA (21%)</span>
+                <span id="prev-iva-amount">0,00 €</span>
+              </div>
+              <div class="a4-total-row" id="prev-irpf-row">
+                <span id="prev-irpf-label">Retención IRPF (0%)</span>
+                <span id="prev-irpf-amount">-0,00 €</span>
+              </div>
+              <div class="a4-total-row a4-grand-total">
+                <span>TOTAL A PAGAR</span>
+                <span id="prev-total">0,00 €</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notas A4 -->
+          <footer class="a4-footer">
+            <div id="prev-notes-box" class="a4-notes hidden">
+              <span class="a4-section-label">Forma de pago y notas</span>
+              <p id="prev-notes"></p>
+            </div>
+            <div id="prev-watermark" class="a4-watermark">
+              Generado con FactuFácil ES · factufacil.es
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Historial -->
+  <div id="modal-history" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-backdrop" data-close="modal-history"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="history-modal-title">Historial de documentos</h2>
+        <button type="button" class="modal-close" data-close="modal-history" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Sección SEO: Preguntas Frecuentes -->
+  <section class="seo-faq no-print" aria-label="Preguntas Frecuentes" style="max-width: 1100px; margin: 2.5rem auto; padding: 1.5rem; border-top: 1px solid rgba(148,163,184,0.25);">
+    <h2 style="font-size: 1.35rem; margin-bottom: 1rem;">Preguntas Frecuentes (FAQ) sobre Facturación para Autónomos en España</h2>
+    <div style="display: grid; gap: 1rem;">
+      <details open>
+        <summary style="font-weight: 600; cursor: pointer;">¿Es gratis hacer facturas con FactuFácil ES sin registrarse?</summary>
+        <p style="margin-top: 0.4rem; opacity: 0.85;">Sí. Puedes crear y descargar facturas y presupuestos en PDF A4 al instante sin crear cuenta ni registrarte. La versión gratuita incluye hasta 3 documentos en historial.</p>
+      </details>
+      <details>
+        <summary style="font-weight: 600; cursor: pointer;">¿Qué tipos de IVA e IRPF puedo aplicar como autónomo en España?</summary>
+        <p style="margin-top: 0.4rem; opacity: 0.85;">Puedes aplicar IVA general (21%), reducido (10%), superreducido (4%) o exento (0%), así como retenciones de IRPF del 15% (general), 7% (nuevos autónomos) o 0%.</p>
+      </details>
+      <details>
+        <summary style="font-weight: 600; cursor: pointer;">¿Mis datos fiscales se suben a algún servidor?</summary>
+        <p style="margin-top: 0.4rem; opacity: 0.85;">No. Todo el cálculo y la generación del PDF se realizan directamente en tu navegador y el historial se guarda localmente en tu propio dispositivo.</p>
+      </details>
+      <details>
+        <summary style="font-weight: 600; cursor: pointer;">¿Qué datos obligatorios debe incluir una factura de autónomo en España?</summary>
+        <p style="margin-top: 0.4rem; opacity: 0.85;">Debe incluir número y serie de factura, fecha de expedición, nombre o razón social, NIF/CIF y domicilio del emisor y del cliente, descripción de conceptos, base imponible, IVA, IRPF si procede y total.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Modal Desbloquear PRO -->
+  <div id="modal-pro" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-backdrop" data-close="modal-pro"></div>
+    <div class="modal-content modal-pro-content">
+      <div class="modal-header">
+        <h2 id="pro-modal-title">Desbloquear Versión PRO</h2>
+        <button type="button" class="modal-close" data-close="modal-pro" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="pro-price-box">
+        <span class="pro-price">3,00 €</span>
+        <span class="pro-once">pago único · sin suscripciones</span>
+      </div>
+      <ul class="pro-features">
+        <li>✓ Elimina la marca de agua del pie de página en tus PDF</li>
+        <li>✓ Sube y guarda tu logo personalizado</li>
+        <li>✓ Historial y exportación ilimitada de facturas y presupuestos</li>
+        <li>✓ Soporte prioritario y actualizaciones futuras incluidas</li>
+      </ul>
+      <div class="pro-cta-stack">
+        <button type="button" id="btn-buy-pro" class="btn btn-pro btn-full">
+          Comprar licencia PRO por 3,00 € (Pago único)
+        </button>
+
+        <form id="pro-email-form" class="pro-inline-form hidden">
+          <label for="pro-email-input">Introduce tu email para recibir tu clave de activación:</label>
+          <div class="pro-inline-row">
+            <input type="email" id="pro-email-input" placeholder="tu@email.es" required />
+            <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+          </div>
+          <p id="pro-email-msg" class="pro-form-msg hidden"></p>
+        </form>
+
+        <div class="pro-promo-box">
+          <label for="pro-promo-input">¿Tienes un código promocional?</label>
+          <div class="pro-inline-row">
+            <input type="text" id="pro-promo-input" placeholder="Código (ej. FACTU2026)" autocomplete="off" />
+            <button type="button" id="btn-activate-promo" class="btn btn-secondary btn-sm">Activar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.wrangler/
+wrangler.toml
+_headers
+.DS_Store
+Thumbs.db

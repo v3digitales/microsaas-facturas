@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora IVA — FactuFácil ES</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🧾 FactuFácil ES</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="crear-factura.html">Crear Factura</a>
+        <a href="presupuestos.html">Presupuestos</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="calculadora-iva.html" class="active">Calculadora IVA</a>
+        <a href="plantillas.html">Plantillas</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Espacio Publicitario (728x90)</div>
+    <div class="panel">
+      <h1>🧮 Calculadora de IVA e IRPF</h1>
+      <label>Base Imponible (€)</label><input id="b" type="number" value="100" oninput="cIva()" />
+      <label>Tipo de IVA</label><select id="t" onchange="cIva()"><option value="21">21% General</option><option value="10">10% Reducido</option><option value="4">4% Superreducido</option></select>
+      <p id="rIva" style="margin-top:14px; font-weight:700;"></p>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 FactuFácil ES · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    function cIva() {
+      const b = parseFloat(document.getElementById("b").value) || 0;
+      const t = parseFloat(document.getElementById("t").value) || 0;
+      document.getElementById("rIva").textContent = `IVA: ${(b*t/100).toFixed(2)} € · Total con IVA: ${(b*(1+t/100)).toFixed(2)} €`;
+    }
+    cIva();
+  </script>
+</body>
+</html>

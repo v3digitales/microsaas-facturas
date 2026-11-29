@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear Factura — FactuFácil ES</title>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🧾 FactuFácil ES</a>
+      <nav class="topbar-nav">
+        <a href="index.html">Inicio</a>
+        <a href="crear-factura.html" class="active">Crear Factura</a>
+        <a href="presupuestos.html">Presupuestos</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="calculadora-iva.html">Calculadora IVA</a>
+        <a href="plantillas.html">Plantillas</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Espacio Publicitario (728x90)</div>
+    <div class="split-saas">
+      <div class="panel">
+        <h1>Nueva Factura (Vista A4 en vivo)</h1>
+        <label>Emisor (Tu nombre o empresa)</label><input id="fEmisor" value="Mi Empresa S.L." oninput="upd()" />
+        <label>Cliente</label><input id="fCliente" value="Cliente Ejemplo S.A." oninput="upd()" />
+        <label>Concepto</label><input id="fConcepto" value="Servicios de consultoría" oninput="upd()" />
+        <label>Base Imponible (€)</label><input id="fBase" type="number" value="1000" oninput="upd()" />
+        <label>IVA (%)</label><input id="fIva" type="number" value="21" oninput="upd()" />
+        <button class="btn" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+      <div class="a4-preview" id="a4"></div>
+    </div>
+  </main>
+  <footer class="site-footer">© 2026 FactuFácil ES · Código PRO: <strong>FACTU2026</strong> (3 € en Ko-fi) · <a href="aviso-legal.html">Aviso Legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+  <script>
+    function upd() {
+      const em = document.getElementById("fEmisor").value;
+      const cl = document.getElementById("fCliente").value;
+      const co = document.getElementById("fConcepto").value;
+      const b = parseFloat(document.getElementById("fBase").value) || 0;
+      const iva = parseFloat(document.getElementById("fIva").value) || 0;
+      const tot = b * (1 + iva / 100);
+      document.getElementById("a4").innerHTML = `<h2>FACTURA</h2><p><strong>De:</strong> ${em}</p><p><strong>Para:</strong> ${cl}</p><hr style="margin:14px 0;"><p><strong>Concepto:</strong> ${co}</p><p><strong>Base:</strong> ${b.toFixed(2)} €</p><p><strong>IVA (${iva}%):</strong> ${(b*iva/100).toFixed(2)} €</p><h3 style="margin-top:14px; color:var(--indigo);">TOTAL: ${tot.toFixed(2)} €</h3>`;
+    }
+    upd();
+  </script>
+</body>
+</html>
