@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: /sitemap.xml
+Disallow: /.env
+Disallow: /.git/
+Disallow: /.dev/
